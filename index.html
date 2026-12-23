@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Find the Words - Islamic Word Search</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (Headers) & Plus Jakarta Sans (UI & Grid) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #041f18;
+            --bg-mid: #0a3328;
+            --gold-light: #f3d77f;
+            --gold: #e6c15c;
+            --gold-dark: #c99e32;
+            --ivory: #f8f5ec;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 20% 10%, rgba(230, 193, 92, 0.08), transparent 40%),
+                        radial-gradient(circle at 80% 90%, rgba(16, 185, 129, 0.10), transparent 45%),
+                        linear-gradient(155deg, var(--bg-deep) 0%, #062820 50%, var(--bg-mid) 100%);
+            color: var(--ivory);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle Low-Opacity Gold Islamic Geometric Star Pattern */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.055;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23e6c15c' stroke-width='0.9'%3E%3Cpath d='M40 0L49.5 30.5L80 40L49.5 49.5L40 80L30.5 49.5L0 40L30.5 30.5Z'/%3E%3Cpath d='M11.7 11.7L40 22L68.3 11.7L58 40L68.3 68.3L40 58L11.7 68.3L22 40Z'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 80px 80px;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        /* Refined Glassmorphism */
+        .glass {
+            background: rgba(6, 36, 28, 0.62);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(230, 193, 92, 0.22);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .glass-soft {
+            background: rgba(4, 26, 20, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(230, 193, 92, 0.16);
+        }
+
+        /* Matte Gold Primary Button */
+        .btn-gold {
+            background: linear-gradient(135deg, #f3d77f 0%, #e6c15c 45%, #c99e32 100%);
+            color: #062119;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            box-shadow: 0 8px 24px rgba(201, 158, 50, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        }
+        .btn-gold:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(201, 158, 50, 0.38);
+            filter: brightness(1.03);
+        }
+        .btn-gold:active {
+            transform: translateY(1px);
+        }
+
+        /* Official Google Button */
+        .btn-google {
+            background: #ffffff;
+            color: #1f2937;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+        .btn-google:hover {
+            background: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+        }
+        .btn-google:active {
+            transform: translateY(1px);
+        }
+
+        /* Filter Pills */
+        .pill {
+            padding: 0.45rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(248, 245, 236, 0.78);
+            background: rgba(4, 26, 20, 0.65);
+            border: 1px solid rgba(230, 193, 92, 0.18);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .pill:hover {
+            border-color: rgba(230, 193, 92, 0.48);
+            color: #fff;
+        }
+        .pill.active {
+            background: linear-gradient(135deg, rgba(230, 193, 92, 0.26), rgba(201, 158, 50, 0.16));
+            border-color: var(--gold);
+            color: var(--gold-light);
+            box-shadow: 0 0 16px rgba(230, 193, 92, 0.18);
+        }
+
+        /* Elevated Ivory-Dark Hybrid Word Search Board */
+        .board-shell {
+            background: rgba(3, 22, 17, 0.85);
+            border: 1px solid rgba(230, 193, 92, 0.28);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(230, 193, 92, 0.04);
+            position: relative;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .grid-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border-radius: 0.5rem;
+            color: #f3efe4;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.14s ease, transform 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+        }
+        .grid-cell:hover {
+            background: rgba(230, 193, 92, 0.12);
+            border-color: rgba(230, 193, 92, 0.35);
+        }
+        .grid-cell.selected {
+            background: rgba(230, 193, 92, 0.34);
+            color: #fff8df;
+            border-color: rgba(243, 215, 127, 0.8);
+            transform: scale(1.06);
+            box-shadow: 0 0 14px rgba(230, 193, 92, 0.38);
+            z-index: 4;
+        }
+        .grid-cell.found {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .grid-cell.hint-pulse {
+            animation: hintGlow 1s ease-in-out infinite;
+            z-index: 5;
+        }
+
+        @keyframes hintGlow {
+            0%, 100% {
+                background: rgba(230, 193, 92, 0.25);
+                box-shadow: 0 0 0 0 rgba(230, 193, 92, 0.7);
+                transform: scale(1);
+            }
+            50% {
+                background: rgba(230, 193, 92, 0.65);
+                color: #041f18;
+                box-shadow: 0 0 22px 4px rgba(230, 193, 92, 0.65);
+                transform: scale(1.09);
+            }
+        }
+
+        /* Word Bank Pills */
+        .word-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.48rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(230, 193, 92, 0.18);
+            color: #f6f2e8;
+            transition: all 0.25s ease;
+        }
+        .word-chip.found {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(52, 211, 153, 0.35);
+            color: rgba(167, 243, 208, 0.75);
+            text-decoration: line-through;
+        }
+
+        /* Toast & Modal Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Shake on wrong swipe */
+        @keyframes boardShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .shake {
+            animation: boardShake 0.28s ease;
+        }
+
+        /* Thin custom scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(230, 193, 92, 0.35); border-radius: 9999px; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start px-3 py-4 sm:px-6 sm:py-6">
+
+    <!-- Confetti Overlay -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- ================================================================
+         1. LOGIN / WELCOME SCREEN (Centered Luxury Glass Card)
+         ================================================================ -->
+    <section id="login-screen" class="relative z-10 w-full min-h-[90vh] flex items-center justify-center">
+        <div class="glass animate-fade-up w-full max-w-md rounded-3xl p-7 sm:p-9 relative overflow-hidden">
+            <!-- Soft inner gold sheen -->
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-amber-300/10 blur-3xl pointer-events-none"></div>
+
+            <!-- Crescent & Star Emblem + Title -->
+            <div class="relative z-10 flex flex-col items-center text-center mb-7">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#f3d77f]/20 to-[#c99e32]/10 border border-[#e6c15c]/45 flex items-center justify-center shadow-lg mb-4">
+                    <svg class="w-9 h-9 text-[#e6c15c]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12.3 2.02a9.98 9.98 0 0 0-3.52.54 8.2 8.2 0 1 1-6.22 12.82A10 10 0 1 0 12.3 2.02Zm5.45 4.98-.88 2.06-2.06.88 2.06.88.88 2.06.88-2.06 2.06-.88-2.06-.88-.88-2.06Z"/>
+                    </svg>
+                </div>
+                <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#f3d77f]">
+                    Find the Words
+                </h1>
+                <p class="text-xs sm:text-sm text-emerald-100/75 font-medium tracking-wide mt-1.5">
+                    Islamic Word Search Puzzle
+                </p>
+            </div>
+
+            <!-- Continue with Google (FIRST at top) -->
+            <button id="google-btn" type="button" onclick="handleGoogleSignIn()" class="btn-google relative z-10 w-full py-3.5 px-4 rounded-xl text-sm sm:text-[15px] flex items-center justify-center gap-3 cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                </svg>
+                <span>Continue with Google</span>
+            </button>
+
+            <!-- Clean OR Divider -->
+            <div class="relative z-10 flex items-center gap-3 my-5">
+                <div class="h-px flex-1 bg-[#e6c15c]/20"></div>
+                <span class="text-[11px] font-bold tracking-[0.18em] text-[#e6c15c]/70 uppercase">OR</span>
+                <div class="h-px flex-1 bg-[#e6c15c]/20"></div>
+            </div>
+
+            <!-- Username Form -->
+            <form id="username-form" onsubmit="handleUsernameSignIn(event)" class="relative z-10 flex flex-col gap-3.5" novalidate>
+                <div>
+                    <label for="username-input" class="block text-xs font-semibold text-emerald-100/80 mb-1.5 ml-0.5">
+                        Username
+                    </label>
+                    <input
+                        id="username-input"
+                        type="text"
+                        maxlength="20"
+                        autocomplete="name"
+                        placeholder="Enter your name (e.g. Ayesha, Zaid)"
+                        class="w-full px-4 py-3.5 rounded-xl bg-[#031913]/80 border border-[#e6c15c]/28 text-[#f8f5ec] placeholder-emerald-200/35 text-sm font-medium outline-none focus:border-[#e6c15c] focus:ring-2 focus:ring-[#e6c15c]/25 transition"
+                    />
+                    <p id="login-error" class="hidden text-xs font-medium text-rose-300 mt-1.5 ml-0.5">
+                        Please enter your username to continue.
+                    </p>
+                </div>
+
+                <button type="submit" class="btn-gold w-full py-3.5 rounded-xl text-sm sm:text-[15px] cursor-pointer">
+                    Sign In &amp; Play
+                </button>
+            </form>
+
+            <!-- Subtle Guest Mode -->
+            <div class="relative z-10 mt-5 text-center">
+                <button type="button" onclick="handleGuestSignIn()" class="text-xs font-medium text-emerald-100/60 hover:text-[#e6c15c] transition cursor-pointer underline-offset-4 hover:underline">
+                    Continue as Guest
+                </button>
+            </div>
+
+            <p id="auth-note" class="relative z-10 text-[11px] text-center text-emerald-100/45 mt-3 min-h-[16px]"></p>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         1b. ADMIN SCREEN (Muhammed Fazal - two options: Go to Portal / Continue to Game)
+         ================================================================ -->
+    <section id="admin-screen" class="hidden relative z-10 w-full min-h-[90vh] flex items-center justify-center p-4">
+        <div class="glass animate-fade-up w-full max-w-lg rounded-3xl p-7 sm:p-9 relative overflow-hidden">
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-amber-300/15 blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col items-center text-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300/30 to-amber-500/10 border border-amber-300/50 flex items-center justify-center shadow-lg">
+                    <span class="text-2xl font-extrabold text-[#f3d77f]">MF</span>
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold tracking-[0.18em] text-amber-300/90 uppercase">Administrator Options</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#f3d77f] mt-1">Muhammed Fazal</h2>
+                    <p class="text-xs text-emerald-100/70 mt-2">Choose one option below.</p>
+                </div>
+                <div class="w-full flex flex-col gap-3 mt-2">
+                    <button onclick="openPortal()" class="btn-gold w-full py-3.5 rounded-xl text-sm font-bold cursor-pointer">1. Go to Portal</button>
+                    <button onclick="continueFromAdmin()" class="w-full py-3.5 rounded-xl glass-soft border border-[#e6c15c]/35 text-[#f3d77f] text-sm font-semibold hover:bg-[#e6c15c]/15 transition cursor-pointer">2. Continue to Game</button>
+                    <button onclick="adminSignOut()" class="w-full py-2.5 text-xs text-emerald-100/55 hover:text-rose-300 transition cursor-pointer">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         2. MAIN GAME INTERFACE
+         ================================================================ -->
+    <main id="game-screen" class="hidden relative z-10 w-full max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4">
+
+        <!-- Top Sleek Player Header Bar -->
+        <header class="glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-[#e6c15c]/15 border border-[#e6c15c]/40 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-[#e6c15c]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12.3 2.02a9.98 9.98 0 0 0-3.52.54 8.2 8.2 0 1 1-6.22 12.82A10 10 0 1 0 12.3 2.02Z"/>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="font-display text-lg sm:text-xl font-bold text-[#f3d77f] leading-tight truncate">
+                        Find the Words
+                    </h1>
+                    <p class="text-[11px] text-emerald-100/60 leading-tight hidden sm:block">
+                        Islamic Word Search
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Player Info + Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                                <button id="header-portal-btn" onclick="openPortal()" class="hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg border border-[#e6c15c]/35 text-[11px] font-semibold text-[#f3d77f] hover:bg-[#e6c15c]/10 transition cursor-pointer" title="Open Score Portal">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    Portal
+                </button>
+<div class="flex items-center gap-2.5 bg-[#031913]/70 border border-[#e6c15c]/22 rounded-full pl-1.5 pr-3 py-1">
+                    <div id="user-avatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-[#f3d77f] to-[#c99e32] text-[#052018] font-extrabold text-xs flex items-center justify-center overflow-hidden shrink-0">
+                        P
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span id="user-name" class="text-xs font-bold text-[#f8f5ec] max-w-[90px] sm:max-w-[120px] truncate">Player</span>
+                        <span id="user-best" class="text-[10px] font-semibold text-[#e6c15c] mt-0.5">Best: 0</span>
+                    </div>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="sound-btn" onclick="toggleSound()" class="w-9 h-9 rounded-full glass-soft flex items-center justify-center text-[#e6c15c] hover:border-[#e6c15c]/50 transition cursor-pointer" title="Toggle Sound" aria-label="Toggle Sound">
+                    <span id="sound-icon" class="text-sm">🔊</span>
+                </button>
+
+                <!-- Sign Out -->
+                <button onclick="handleSignOut()" class="w-9 h-9 rounded-full glass-soft flex items-center justify-center text-emerald-100/75 hover:text-rose-300 hover:border-rose-400/40 transition cursor-pointer" title="Sign Out" aria-label="Sign Out">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Compact Control Row: Categories & Difficulty Pills -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="category-pills">
+                <button class="pill active" data-cat="pillars" onclick="changeCategory('pillars')">Pillars &amp; Basics</button>
+                <button class="pill" data-cat="places" onclick="changeCategory('places')">Sacred Places</button>
+                <button class="pill" data-cat="months" onclick="changeCategory('months')">Islamic Months</button>
+                <button class="pill" data-cat="prophets" onclick="changeCategory('prophets')">Prophets / Ambiya</button>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0" id="difficulty-pills">
+                <button class="pill" data-diff="easy" onclick="changeDifficulty('easy')">Easy</button>
+                <button class="pill active" data-diff="medium" onclick="changeDifficulty('medium')">Medium</button>
+                <button class="pill" data-diff="hard" onclick="changeDifficulty('hard')">Hard</button>
+            </div>
+        </div>
+
+        <!-- Minimal Stats Strip + Slim Gold Progress Bar -->
+        <div class="glass-soft rounded-2xl px-4 py-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <span class="text-emerald-100/80">⏱ <span id="stat-timer" class="text-[#f8f5ec] tabular-nums">00:00</span></span>
+                    <span class="text-emerald-100/80">Found <span id="stat-found" class="text-[#f3d77f] font-bold">0/0</span></span>
+                </div>
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <span id="stat-streak" class="hidden px-2 py-0.5 rounded-full bg-[#e6c15c]/15 border border-[#e6c15c]/40 text-[#f3d77f] text-[11px] font-bold">🔥 x2</span>
+                    <span class="text-emerald-100/80">Score <span id="stat-score" class="text-[#f3d77f] font-bold tabular-nums">0</span></span>
+                </div>
+            </div>
+            <div class="w-full h-1.5 bg-[#02140f] rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-[#c99e32] via-[#e6c15c] to-[#f3d77f] rounded-full transition-all duration-500 ease-out"></div>
+            </div>
+        </div>
+
+        <!-- Centerpiece Layout: Grid + Word Bank -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Word Search Grid -->
+            <div class="lg:col-span-8 flex flex-col items-center gap-3 w-full">
+                <div id="board-shell" class="board-shell w-full max-w-[560px] rounded-2xl p-2.5 sm:p-4">
+                    <!-- Dynamic SVG line overlay for smooth glowing capsule while dragging -->
+                    <svg id="selection-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+                    <div id="word-grid" class="grid gap-1 sm:gap-1.5 w-full relative z-20"></div>
+                </div>
+
+                <!-- Action Bar beneath Grid -->
+                <div class="flex items-center justify-center gap-3 w-full max-w-[560px]">
+                    <button onclick="useHint()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl glass-soft border border-[#e6c15c]/35 text-[#f3d77f] text-xs sm:text-sm font-semibold hover:bg-[#e6c15c]/15 transition cursor-pointer flex items-center justify-center gap-2">
+                        <span>💡</span> Hint <span id="hint-count" class="text-[11px] opacity-75">(3)</span>
+                    </button>
+                    <button onclick="initGame()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl btn-gold text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-2">
+                        <span>↻</span> New Puzzle
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-emerald-100/50 text-center">
+                    Drag across letters in a straight line — or tap the first and last letter.
+                </p>
+            </div>
+
+            <!-- Word Bank Panel -->
+            <aside class="lg:col-span-4 glass rounded-2xl p-4 sm:p-5 w-full">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-display text-lg font-bold text-[#f3d77f]">Word Bank</h2>
+                    <span id="bank-category-label" class="text-[11px] font-medium text-emerald-100/60">Pillars &amp; Basics</span>
+                </div>
+                <div id="word-bank" class="flex flex-wrap gap-2"></div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- ================================================================
+         3. MEANING TOAST CARD (Floating on Word Found)
+         ================================================================ -->
+    <div id="meaning-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 w-[92%] max-w-sm">
+        <div class="glass rounded-2xl px-4 py-3 border border-[#e6c15c]/45 flex items-center justify-between gap-3 shadow-2xl">
+            <div class="min-w-0">
+                <p id="toast-word" class="font-display text-base font-bold text-[#f3d77f] leading-tight">NAMAZ</p>
+                <p id="toast-meaning" class="text-xs text-emerald-100/85 mt-0.5 leading-snug">Daily obligatory prayer — Allah se raabta.</p>
+            </div>
+            <span id="toast-points" class="shrink-0 px-2.5 py-1 rounded-full bg-[#e6c15c]/20 border border-[#e6c15c]/40 text-[#f3d77f] text-xs font-extrabold">+100</span>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         4. VICTORY MODAL
+         ================================================================ -->
+    <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-[#02120e]/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass animate-fade-up w-full max-w-md rounded-3xl p-7 text-center border border-[#e6c15c]/45">
+            <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-[#f3d77f] to-[#c99e32] text-[#041f18] flex items-center justify-center text-3xl shadow-xl mb-4">
+                ✦
+            </div>
+            <h2 class="font-display text-3xl font-bold text-[#f3d77f]">MashaAllah!</h2>
+            <p class="text-sm text-emerald-100/75 mt-1">You found all sacred words in this puzzle.</p>
+
+            <div class="grid grid-cols-3 gap-2.5 my-6">
+                <div class="glass-soft rounded-xl py-3 px-2">
+                    <p class="text-[11px] text-emerald-100/60">Score</p>
+                    <p id="vic-score" class="text-lg font-extrabold text-[#f3d77f] mt-0.5">0</p>
+                </div>
+                <div class="glass-soft rounded-xl py-3 px-2">
+                    <p class="text-[11px] text-emerald-100/60">Time</p>
+                    <p id="vic-time" class="text-lg font-extrabold text-[#f8f5ec] mt-0.5">00:00</p>
+                </div>
+                <div class="glass-soft rounded-xl py-3 px-2">
+                    <p class="text-[11px] text-emerald-100/60">Accuracy</p>
+                    <p id="vic-accuracy" class="text-lg font-extrabold text-emerald-300 mt-0.5">100%</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button onclick="closeVictoryAndPlayAgain()" class="flex-1 py-3 rounded-xl glass-soft border border-[#e6c15c]/35 text-[#f3d77f] text-sm font-semibold hover:bg-[#e6c15c]/15 transition cursor-pointer">
+                    Play Again
+                </button>
+                <button onclick="closeVictoryAndNextCategory()" class="flex-1 py-3 rounded-xl btn-gold text-sm cursor-pointer">
+                    Next Category ➜
+                </button>
+
+                <button id="vic-portal-btn" onclick="openPortal()" class="hidden mt-3 w-full py-2.5 rounded-xl glass-soft border border-[#e6c15c]/25 text-emerald-100/90 text-xs font-semibold hover:bg-[#e6c15c]/10 transition cursor-pointer">
+                    View My Name &amp; Score in Portal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         GAME LOGIC & AUDIO
+         ================================================================ -->
+    <script>
+        // Harmonious Jewel-Tone Highlight Colors for Found Words
+        const JEWEL_COLORS = [
+            { bg: 'rgba(16, 185, 129, 0.42)', border: 'rgba(52, 211, 153, 0.65)' },   // Emerald
+            { bg: 'rgba(20, 184, 166, 0.42)', border: 'rgba(94, 234, 212, 0.65)' },   // Teal
+            { bg: 'rgba(217, 155, 38, 0.42)', border: 'rgba(243, 215, 127, 0.65)' },  // Amber Gold
+            { bg: 'rgba(225, 107, 94, 0.40)', border: 'rgba(251, 146, 134, 0.65)' },  // Coral
+            { bg: 'rgba(99, 102, 241, 0.40)', border: 'rgba(165, 180, 252, 0.65)' },  // Indigo
+            { bg: 'rgba(168, 85, 247, 0.38)', border: 'rgba(216, 180, 254, 0.65)' }   // Plum
+        ];
+
+        const CATEGORIES = {
+            pillars: {
+                label: 'Pillars & Basics',
+                size: 10,
+                words: [
+                    { word: 'NAMAZ', meaning: 'Daily obligatory prayer — Allah se raabta.' },
+                    { word: 'ROZA', meaning: 'Fasting during the blessed month of Ramadan.' },
+                    { word: 'ZAKAT', meaning: 'Obligatory charity to purify wealth & help the needy.' },
+                    { word: 'HAJJ', meaning: 'Sacred pilgrimage to Makkah once in a lifetime.' },
+                    { word: 'QURAN', meaning: 'The final revelation and Book of Allah.' },
+                    { word: 'IMAN', meaning: 'Faith in Allah, His angels, books & prophets.' },
+                    { word: 'DUA', meaning: 'Supplication — dil se Allah ko pukarna.' },
+                    { word: 'TAQWA', meaning: 'God-consciousness and piety in everyday life.' }
+                ]
+            },
+            places: {
+                label: 'Sacred Places',
+                size: 10,
+                words: [
+                    { word: 'MAKKAH', meaning: 'The holiest city in Islam, home of the Kaabah.' },
+                    { word: 'MADINAH', meaning: 'The illuminated city of Prophet Muhammad (SAW).' },
+                    { word: 'KAABAH', meaning: 'The sacred House of Allah and Qiblah.' },
+                    { word: 'MASJID', meaning: 'House of worship where Muslims pray together.' },
+                    { word: 'AQSA', meaning: 'Masjid al-Aqsa in Jerusalem, Islam’s first Qiblah.' },
+                    { word: 'MINA', meaning: 'Valley of tents visited during Hajj.' },
+                    { word: 'SAFA', meaning: 'Sacred hill near the Kaabah for Sa’i.' },
+                    { word: 'ARAFAT', meaning: 'The plain where the essence of Hajj takes place.' }
+                ]
+            },
+            months: {
+                label: 'Islamic Months',
+                size: 11,
+                words: [
+                    { word: 'MUHARRAM', meaning: 'The first sacred month of the Hijri calendar.' },
+                    { word: 'SAFAR', meaning: 'The second month of the Islamic lunar year.' },
+                    { word: 'RAJAB', meaning: 'One of the four sacred months before Shaban.' },
+                    { word: 'SHABAN', meaning: 'The blessed month preceding Ramadan.' },
+                    { word: 'RAMADAN', meaning: 'The month of fasting and revelation of the Quran.' },
+                    { word: 'SHAWWAL', meaning: 'The month beginning with Eid ul-Fitr.' },
+                    { word: 'DHULHIJJAH', meaning: 'The sacred month of Hajj and Eid ul-Adha.' }
+                ]
+            },
+            prophets: {
+                label: 'Prophets / Ambiya',
+                size: 11,
+                words: [
+                    { word: 'ADAM', meaning: 'The first human and first Prophet (AS).' },
+                    { word: 'IBRAHIM', meaning: 'Khalilullah — Friend of Allah (AS).' },
+                    { word: 'MUSA', meaning: 'Kalimullah — Prophet who spoke with Allah (AS).' },
+                    { word: 'ISA', meaning: 'Prophet Jesus (AS), born miraculously.' },
+                    { word: 'YUSUF', meaning: 'Prophet known for patience and wisdom (AS).' },
+                    { word: 'NUH', meaning: 'Prophet who built the ark by Allah’s command.' },
+                    { word: 'DAWOOD', meaning: 'Prophet given the Zabur (Psalms) (AS).' },
+                    { word: 'YUNUS', meaning: 'Prophet who prayed from inside the whale (AS).' }
+                ]
+            }
+        };
+
+        const CATEGORY_ORDER = ['pillars', 'places', 'months', 'prophets'];
+
+        // Directions by Difficulty
+        const DIRECTIONS = {
+            easy: [
+                [0, 1], [1, 0] // Right, Down
+            ],
+            medium: [
+                [0, 1], [1, 0], [1, 1], [-1, 1] // Right, Down, Diagonals forward
+            ],
+            hard: [
+                [0, 1], [1, 0], [1, 1], [-1, 1],
+                [0, -1], [-1, 0], [-1, -1], [1, -1] // All 8 directions
+            ]
+        };
+
+        // App State
+        let currentUser = null;
+        let localProfiles = {};
+        try { localProfiles = JSON.parse(localStorage.getItem('ld_profiles') || '{}') || {}; } catch (e) { localProfiles = {}; }
+        let currentCategory = 'pillars';
+        let currentDifficulty = 'medium';
+        let gridSize = 10;
+        let grid = [];
+        let placedWords = [];
+        let foundWords = new Set();
+        let score = 0;
+        let streak = 0;
+        let attempts = 0;
+        let hintsLeft = 3;
+        let secondsElapsed = 0;
+        let timerInterval = null;
+        let soundEnabled = true;
+
+        // Selection State (supports both drag and two-tap)
+        let isDragging = false;
+        let dragStart = null;
+        let selectedCells = [];
+        let tapStart = null;
+        let toastTimeout = null;
+
+        // ============================================================
+        // AUTHENTICATION & PROFILE
+        // ============================================================
+        const PORTAL_HISTORY_KEY = 'runpulse_portal_records_v1';
+        const PORTAL_ACTIVE_USER_KEY = 'runpulse_portal_active_user_v1';
+        const PORTAL_URL = 'portal game.html';
+
+        function profileKey(u) {
+            return u.uid || `u_${u.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+        }
+
+        function updateHeaderUI() {
+            if (!currentUser) return;
+            document.getElementById('user-name').textContent = currentUser.name;
+            document.getElementById('user-best').textContent = `Best: ${currentUser.bestScore || 0}`;
+            const avatar = document.getElementById('user-avatar');
+            if (currentUser.photoURL) {
+                avatar.innerHTML = `<img src="${currentUser.photoURL}" alt="${currentUser.name}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${currentUser.name.charAt(0).toUpperCase()}'">`;
+            } else {
+                avatar.textContent = currentUser.name.charAt(0).toUpperCase();
+            }
+        }
+
+        function enterGame(user) {
+            const key = profileKey(user);
+            const saved = localProfiles[key] || { bestScore: 0 };
+            currentUser = {
+                ...user,
+                bestScore: Math.max(user.bestScore || 0, saved.bestScore || 0)
+            };
+            localProfiles[key] = { bestScore: currentUser.bestScore };
+            localStorage.setItem('ld_profiles', JSON.stringify(localProfiles));
+            updateHeaderUI();
+            syncPortalButtons();
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            reportScoreToPortal(currentUser.bestScore || 0, 'login');
+            initGame();
+        }
+
+        function syncPortalButtons() {
+            const showPortal = !!(currentUser && isAdminUser(currentUser.name));
+            const hb = document.getElementById('header-portal-btn');
+            const vb = document.getElementById('vic-portal-btn');
+            if (hb) hb.classList.toggle('hidden', !showPortal);
+            if (vb) vb.classList.toggle('hidden', !showPortal);
+        }
+
+        function openPortal() {
+            const u = (currentUser && currentUser.name) ? encodeURIComponent(currentUser.name) : '';
+            const url = PORTAL_URL + (u ? ('?username=' + u) : '');
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function reportScoreToPortal(scoreVal, reason) {
+            if (!currentUser) return;
+            const payload = {
+                type: 'GAME_SCORE',
+                username: currentUser.name,
+                score: Math.max(0, Math.floor(Number(scoreVal) || 0)),
+                coins: 0,
+                character: 'Islamic Word Search',
+                source: 'islamic-game',
+                reason: reason || 'update',
+                timestamp: Date.now()
+            };
+            try { if (window.opener && !window.opener.closed) window.opener.postMessage(payload, '*'); } catch (e) {}
+            try { if (window.parent && window.parent !== window) window.parent.postMessage(payload, '*'); } catch (e) {}
+            try {
+                const raw = localStorage.getItem(PORTAL_HISTORY_KEY);
+                const records = raw ? JSON.parse(raw) : [];
+                const list = Array.isArray(records) ? records : [];
+                const last = list[0];
+                const isDup = last && last.username === payload.username && last.score === payload.score && last.character === payload.character && (Date.now() - Number(last.timestamp || 0) < 5000);
+                if (!isDup) {
+                    list.unshift({
+                        id: 'islamic_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                        username: payload.username, score: payload.score, coins: 0,
+                        character: payload.character, source: 'islamic-game', timestamp: Date.now()
+                    });
+                    localStorage.setItem(PORTAL_HISTORY_KEY, JSON.stringify(list.slice(0, 500)));
+                }
+                localStorage.setItem(PORTAL_ACTIVE_USER_KEY, payload.username);
+            } catch (e) {}
+        }
+
+        function saveBestScore(newScore) {
+            if (!currentUser) return;
+            if (newScore > (currentUser.bestScore || 0)) {
+                currentUser.bestScore = newScore;
+                localProfiles[profileKey(currentUser)] = { bestScore: newScore };
+                localStorage.setItem('ld_profiles', JSON.stringify(localProfiles));
+                updateHeaderUI();
+                reportScoreToPortal(currentUser.bestScore, 'best-score');
+                if (typeof window.saveScoreToCloud === 'function' && currentUser.uid) {
+                    window.saveScoreToCloud(currentUser.name, currentUser.bestScore);
+                }
+            }
+        }
+
+        // ============================================================
+        // GOOGLE SIGN IN
+        // ============================================================
+        function isAdminUser(nameVal) {
+            return String(nameVal || '').trim().toLowerCase().replace(/\s+/g, '') === 'muhammedfazal';
+        }
+
+        function handleUsernameSignIn(e) {
+            e.preventDefault();
+            const input = document.getElementById('username-input');
+            const err = document.getElementById('login-error');
+            const val = input.value.trim();
+            if (!val) {
+                err.classList.remove('hidden');
+                input.classList.add('border-rose-400');
+                input.focus();
+                return;
+            }
+            err.classList.add('hidden');
+            input.classList.remove('border-rose-400');
+            if (isAdminUser(val)) {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('admin-screen').classList.remove('hidden');
+                return;
+            }
+            enterGame({
+                name: val,
+                photoURL: '',
+                uid: `user_${val.toLowerCase().replace(/[^a-z0-9]/g, '_')}`,
+                isGoogle: false
+            });
+        }
+
+        function continueFromAdmin() {
+            document.getElementById('admin-screen').classList.add('hidden');
+            enterGame({ name: 'Muhammed Fazal', photoURL: '', uid: 'user_muhammed_fazal', isGoogle: false });
+        }
+
+        function adminSignOut() {
+            document.getElementById('admin-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            const inp = document.getElementById('username-input');
+            if (inp) inp.value = '';
+        }
+
+        function handleGuestSignIn() {
+            enterGame({
+                name: 'Guest',
+                photoURL: '',
+                uid: 'guest_session',
+                isGoogle: false
+            });
+        }
+
+        function handleSignOut() {
+            clearInterval(timerInterval);
+            if (typeof window.signOutCloud === 'function') window.signOutCloud();
+            currentUser = null;
+            document.getElementById('victory-modal').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('auth-note').textContent = '';
+            document.getElementById('username-input').value = '';
+        }
+
+        // ============================================================
+        // WEB AUDIO CHIMES (No external URLs)
+        // ============================================================
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playTone(freq, duration = 0.12, type = 'sine', vol = 0.08, delay = 0) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const t = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + duration + 0.02);
+        }
+
+        const sfxTap = () => playTone(520, 0.07, 'sine', 0.04);
+        const sfxWrong = () => playTone(180, 0.18, 'triangle', 0.06);
+        const sfxFound = () => {
+            playTone(523.25, 0.18, 'sine', 0.08, 0);
+            playTone(659.25, 0.22, 'sine', 0.08, 0.07);
+            playTone(783.99, 0.28, 'sine', 0.09, 0.14);
+        };
+        const sfxVictory = () => {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                playTone(f, 0.35, 'sine', 0.09, i * 0.09);
+            });
+        };
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // ============================================================
+        // PUZZLE GENERATION
+        // ============================================================
+        function changeCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('#category-pills .pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.cat === cat);
+            });
+            initGame();
+        }
+
+        function changeDifficulty(diff) {
+            currentDifficulty = diff;
+            document.querySelectorAll('#difficulty-pills .pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.diff === diff);
+            });
+            initGame();
+        }
+
+        function initGame() {
+            const cat = CATEGORIES[currentCategory];
+            gridSize = cat.size;
+            foundWords.clear();
+            placedWords = [];
+            score = 0;
+            streak = 0;
+            attempts = 0;
+            hintsLeft = 3;
+            secondsElapsed = 0;
+            tapStart = null;
+            selectedCells = [];
+            clearInterval(timerInterval);
+
+            document.getElementById('bank-category-label').textContent = cat.label;
+            document.getElementById('hint-count').textContent = `(${hintsLeft})`;
+            document.getElementById('victory-modal').classList.add('hidden');
+
+            buildGrid(cat.words);
+            renderGrid();
+            renderWordBank();
+            updateStats();
+            clearSelectionSVG();
+
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                document.getElementById('stat-timer').textContent = formatTime(secondsElapsed);
+            }, 1000);
+        }
+
+        function buildGrid(wordList) {
+            grid = Array.from({ length: gridSize }, () => Array(gridSize).fill(''));
+            const dirs = DIRECTIONS[currentDifficulty];
+            const sorted = [...wordList].sort((a, b) => b.word.length - a.word.length);
+
+            for (const item of sorted) {
+                const w = item.word.toUpperCase();
+                let placed = false;
+                for (let tries = 0; tries < 220 && !placed; tries++) {
+                    const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+                    const r = Math.floor(Math.random() * gridSize);
+                    const c = Math.floor(Math.random() * gridSize);
+                    const endR = r + dr * (w.length - 1);
+                    const endC = c + dc * (w.length - 1);
+
+                    if (endR < 0 || endR >= gridSize || endC < 0 || endC >= gridSize) continue;
+
+                    let ok = true;
+                    const coords = [];
+                    for (let i = 0; i < w.length; i++) {
+                        const nr = r + dr * i;
+                        const nc = c + dc * i;
+                        const existing = grid[nr][nc];
+                        if (existing !== '' && existing !== w[i]) {
+                            ok = false;
+                            break;
+                        }
+                        coords.push({ r: nr, c: nc });
+                    }
+
+                    if (ok) {
+                        coords.forEach(({ r: nr, c: nc }, i) => { grid[nr][nc] = w[i]; });
+                        placedWords.push({
+                            ...item,
+                            word: w,
+                            coords,
+                            color: JEWEL_COLORS[placedWords.length % JEWEL_COLORS.length]
+                        });
+                        placed = true;
+                    }
+                }
+            }
+
+            // Fill remaining cells with random uppercase letters
+            const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    if (!grid[r][c]) {
+                        grid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+                    }
+                }
+            }
+        }
+
+        function renderGrid() {
+            const el = document.getElementById('word-grid');
+            el.style.gridTemplateColumns = `repeat(${gridSize}, minmax(0, 1fr))`;
+            el.innerHTML = '';
+
+            const fontSize = gridSize >= 11 ? 'clamp(0.75rem, 2.7vw, 1.05rem)' : 'clamp(0.85rem, 3vw, 1.15rem)';
+
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'grid-cell aspect-square select-none';
+                    cell.style.fontSize = fontSize;
+                    cell.dataset.r = r;
+                    cell.dataset.c = c;
+                    cell.textContent = grid[r][c];
+                    el.appendChild(cell);
+                }
+            }
+        }
+
+        function renderWordBank() {
+            const bank = document.getElementById('word-bank');
+            bank.innerHTML = '';
+            placedWords.forEach(item => {
+                const chip = document.createElement('span');
+                const isFound = foundWords.has(item.word);
+                chip.className = `word-chip ${isFound ? 'found' : ''}`;
+                chip.id = `chip-${item.word}`;
+                chip.innerHTML = isFound ? `<span>✓</span><span>${item.word}</span>` : item.word;
+                bank.appendChild(chip);
+            });
+        }
+
+        function updateStats() {
+            const total = placedWords.length;
+            const found = foundWords.size;
+            document.getElementById('stat-found').textContent = `${found}/${total}`;
+            document.getElementById('stat-score').textContent = score;
+            document.getElementById('stat-timer').textContent = formatTime(secondsElapsed);
+            document.getElementById('progress-bar').style.width = total > 0 ? `${(found / total) * 100}%` : '0%';
+
+            const streakEl = document.getElementById('stat-streak');
+            if (streak >= 2) {
+                streakEl.classList.remove('hidden');
+                streakEl.textContent = `🔥 x${Math.min(streak, 5)}`;
+            } else {
+                streakEl.classList.add('hidden');
+            }
+        }
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // ============================================================
+        // DRAG + TWO-TAP SELECTION
+        // ============================================================
+        const boardShell = document.getElementById('board-shell');
+        const wordGrid = document.getElementById('word-grid');
+
+        function getCellFromPoint(x, y) {
+            const target = document.elementFromPoint(x, y);
+            if (target && target.classList && target.classList.contains('grid-cell')) {
+                return { r: parseInt(target.dataset.r, 10), c: parseInt(target.dataset.c, 10) };
+            }
+            return null;
+        }
+
+        function getLineCoords(start, end) {
+            const dr = end.r - start.r;
+            const dc = end.c - start.c;
+            if (dr === 0 && dc === 0) return [start];
+            // Must be horizontal, vertical, or exact 45° diagonal
+            if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return null;
+
+            const steps = Math.max(Math.abs(dr), Math.abs(dc));
+            const stepR = dr === 0 ? 0 : dr / steps;
+            const stepC = dc === 0 ? 0 : dc / steps;
+            const list = [];
+            for (let i = 0; i <= steps; i++) {
+                list.push({ r: start.r + stepR * i, c: start.c + stepC * i });
+            }
+            return list;
+        }
+
+        function cellEl(r, c) {
+            return wordGrid.querySelector(`.grid-cell[data-r="${r}"][data-c="${c}"]`);
+        }
+
+        function clearActiveSelection() {
+            selectedCells.forEach(({ r, c }) => cellEl(r, c)?.classList.remove('selected'));
+            selectedCells = [];
+            clearSelectionSVG();
+        }
+
+        function applySelection(coords) {
+            clearActiveSelection();
+            if (!coords || coords.length === 0) return;
+            selectedCells = coords;
+            coords.forEach(({ r, c }) => cellEl(r, c)?.classList.add('selected'));
+            drawSelectionCapsule(coords[0], coords[coords.length - 1]);
+        }
+
+        function clearSelectionSVG() {
+            document.getElementById('selection-svg').innerHTML = '';
+        }
+
+        function drawSelectionCapsule(start, end) {
+            const svg = document.getElementById('selection-svg');
+            const rectShell = boardShell.getBoundingClientRect();
+            const a = cellEl(start.r, start.c);
+            const b = cellEl(end.r, end.c);
+            if (!a || !b) return;
+            const ra = a.getBoundingClientRect();
+            const rb = b.getBoundingClientRect();
+            const x1 = ra.left - rectShell.left + ra.width / 2;
+            const y1 = ra.top - rectShell.top + ra.height / 2;
+            const x2 = rb.left - rectShell.left + rb.width / 2;
+            const y2 = rb.top - rectShell.top + rb.height / 2;
+            const strokeW = Math.max(ra.width * 0.82, 22);
+
+            svg.innerHTML = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                stroke="rgba(230,193,92,0.28)" stroke-width="${strokeW}"
+                stroke-linecap="round" />`;
+        }
+
+        function checkSelection(coords) {
+            if (!coords || coords.length < 2) return;
+            attempts++;
+            const fwd = coords.map(({ r, c }) => grid[r][c]).join('');
+            const rev = [...fwd].reverse().join('');
+            const match = placedWords.find(item => !foundWords.has(item.word) && (item.word === fwd || item.word === rev));
+
+            if (match) {
+                foundWords.add(match.word);
+                streak++;
+                const bonus = streak >= 2 ? Math.min(streak - 1, 4) * 25 : 0;
+                const earned = 100 + bonus;
+                score += earned;
+                saveBestScore(score);
+
+                // Apply jewel-tone highlight
+                match.coords.forEach(({ r, c }) => {
+                    const el = cellEl(r, c);
+                    if (el) {
+                        el.classList.remove('hint-pulse');
+                        el.classList.add('found');
+                        el.style.background = match.color.bg;
+                        el.style.borderColor = match.color.border;
+                    }
+                });
+
+                sfxFound();
+                showMeaningToast(match.word, match.meaning, earned, bonus);
+                renderWordBank();
+                updateStats();
+
+                if (foundWords.size === placedWords.length) {
+                    setTimeout(showVictory, 450);
+                }
+            } else {
+                streak = 0;
+                updateStats();
+                sfxWrong();
+                boardShell.classList.remove('shake');
+                void boardShell.offsetWidth;
+                boardShell.classList.add('shake');
+            }
+        }
+
+        // Pointer Events (works seamlessly for Mouse & Touch)
+        boardShell.addEventListener('pointerdown', (e) => {
+            const pos = getCellFromPoint(e.clientX, e.clientY);
+            if (!pos) return;
+            e.preventDefault();
+            isDragging = true;
+            dragStart = pos;
+            sfxTap();
+            applySelection([pos]);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging || !dragStart) return;
+            const pos = getCellFromPoint(e.clientX, e.clientY);
+            if (!pos) return;
+            const line = getLineCoords(dragStart, pos);
+            if (line) applySelection(line);
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            const end = getCellFromPoint(e.clientX, e.clientY) || selectedCells[selectedCells.length - 1];
+
+            if (selectedCells.length >= 2) {
+                checkSelection(selectedCells);
+                clearActiveSelection();
+                tapStart = null;
+            } else if (dragStart && end) {
+                // Two-tap mode support
+                if (!tapStart) {
+                    tapStart = dragStart;
+                    applySelection([tapStart]);
+                } else {
+                    const line = getLineCoords(tapStart, end);
+                    if (line && line.length >= 2) {
+                        checkSelection(line);
+                    }
+                    clearActiveSelection();
+                    tapStart = null;
+                }
+            }
+            dragStart = null;
+        });
+
+        // ============================================================
+        // HINT & MEANING TOAST
+        // ============================================================
+        function useHint() {
+            if (hintsLeft <= 0) return;
+            const remaining = placedWords.filter(item => !foundWords.has(item.word));
+            if (remaining.length === 0) return;
+            hintsLeft--;
+            document.getElementById('hint-count').textContent = `(${hintsLeft})`;
+
+            const target = remaining[Math.floor(Math.random() * remaining.length)];
+            const first = target.coords[0];
+            const el = cellEl(first.r, first.c);
+            if (el) {
+                el.classList.add('hint-pulse');
+                sfxTap();
+                setTimeout(() => el.classList.remove('hint-pulse'), 3200);
+            }
+        }
+
+        function showMeaningToast(word, meaning, earned, bonus) {
+            const toast = document.getElementById('meaning-toast');
+            document.getElementById('toast-word').textContent = word;
+            document.getElementById('toast-meaning').textContent = meaning;
+            document.getElementById('toast-points').textContent = bonus > 0 ? `+${earned} (Bonus)` : `+${earned}`;
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3400);
+        }
+
+        // ============================================================
+        // VICTORY MODAL & CONFETTI
+        // ============================================================
+        function showVictory() {
+            clearInterval(timerInterval);
+            sfxVictory();
+            launchConfetti();
+            saveBestScore(score);
+            reportScoreToPortal(score, 'victory');
+
+            const acc = attempts > 0 ? Math.min(100, Math.round((placedWords.length / attempts) * 100)) : 100;
+            document.getElementById('vic-score').textContent = score;
+            document.getElementById('vic-time').textContent = formatTime(secondsElapsed);
+            document.getElementById('vic-accuracy').textContent = `${acc}%`;
+            document.getElementById('victory-modal').classList.remove('hidden');
+        }
+
+        function closeVictoryAndPlayAgain() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            initGame();
+        }
+
+        function closeVictoryAndNextCategory() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            const idx = (CATEGORY_ORDER.indexOf(currentCategory) + 1) % CATEGORY_ORDER.length;
+            changeCategory(CATEGORY_ORDER[idx]);
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#f3d77f', '#e6c15c', '#10b981', '#5eead4', '#ffffff'];
+            const pieces = Array.from({ length: 90 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 140,
+                r: 4 + Math.random() * 5,
+                c: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 3.5,
+                vy: 2.5 + Math.random() * 3.5,
+                a: Math.random() * 360
+            }));
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.a += 4;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.a * Math.PI) / 180);
+                    ctx.fillStyle = p.c;
+                    ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+                    ctx.restore();
+                });
+                if (++frame < 130) requestAnimationFrame(draw);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            draw();
+        }
+    </script>
+
+    <!-- Firebase Auth & Firestore Persistence (gracefully skipped if config absent) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signInWithCustomToken, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        try {
+            if (typeof __firebase_config !== 'undefined') {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'find-the-words';
+                const app = initializeApp(JSON.parse(__firebase_config));
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth));
+                }
+
+                window.signInWithGoogleCloud = async () => {
+                    const res = await signInWithPopup(auth, new GoogleAuthProvider());
+                    return {
+                        name: res.user.displayName || 'Google Player',
+                        photoURL: res.user.photoURL || '',
+                        uid: res.user.uid,
+                        isGoogle: true
+                    };
+                };
+
+                window.saveScoreToCloud = async (name, bestScore) => {
+                    if (!auth.currentUser) return;
+                    const ref = doc(db, 'artifacts', appId, 'users', auth.currentUser.uid, 'profile', 'stats');
+                    await setDoc(ref, { name, bestScore, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+                };
+
+                window.signOutCloud = () => {
+                    signOut(auth).catch(() => {});
+                };
+            }
+        } catch (e) {
+            // Silently continue in local state mode when previewing without Firebase config
+        }
+
+        // Auto sign-in when launched from portal (?username=), prefill from last session
+        (function connectFromPortal() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const qUser = (params.get('username') || params.get('user') || '').trim();
+                const last = (localStorage.getItem(PORTAL_ACTIVE_USER_KEY) || '').trim();
+                const input = document.getElementById('username-input');
+                if (input && !input.value) input.value = qUser || last || '';
+                if (qUser) {
+                    if (isAdminUser(qUser)) {
+                        document.getElementById('login-screen').classList.add('hidden');
+                        document.getElementById('admin-screen').classList.remove('hidden');
+                    } else {
+                        enterGame({
+                            name: qUser,
+                            photoURL: '',
+                            uid: 'user_' + qUser.toLowerCase().replace(/[^a-z0-9]/g, '_'),
+                            isGoogle: false
+                        });
+                    }
+                }
+            } catch (e) {}
+        })();
+    </script>
+</body>
+</html>
