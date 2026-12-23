@@ -1840,6 +1840,11 @@
         if (gateAdminNoteEl) gateAdminNoteEl.style.display = admin ? 'block' : 'none';
         if (gateAdminPassInput) gateAdminPassInput.required = !!admin;
         if (!admin && gateAdminPassInput) gateAdminPassInput.value = '';
+        if (admin) {
+          showAuthError('Administrator password required.');
+        } else {
+          clearAuthError();
+        }
       }
 
       function readAccounts() {
@@ -2662,6 +2667,11 @@
         }
         if (isAdminName(raw)) {
           const pass = ((gateAdminPassInput && gateAdminPassInput.value) || '').trim();
+          if (!pass) {
+            showAuthError('Administrator password required.');
+            if (gateAdminPassInput) gateAdminPassInput.focus();
+            return;
+          }
           if (pass !== ADMIN_PASS) {
             showAuthError('Wrong administrator password.');
             if (gateAdminPassInput) gateAdminPassInput.focus();
